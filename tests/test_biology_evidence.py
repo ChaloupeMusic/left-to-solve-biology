@@ -114,6 +114,16 @@ ok(any("axiom" in x for x in ev.check(f7c, "alice", lid, rd7c)), "lean: no axiom
 f8, rd8 = files({f"proofs/{lid}.lean": "theorem t : True := by sorry\n"})
 e = ev.check(f8, "alice", lid, rd8)
 ok(any("sorry" in x for x in e) and any("statement first" in x for x in e), "lean: sorry refused; a proof needs an accepted statement")
+# EXAMPLE proof keeping the site's skeleton header, which names the forbidden words in a comment
+skel = ("import Mathlib\n-- Allowed axioms: propext, Classical.choice, Quot.sound. No sorry, no axiom, no native_decide.\n"
+        "/- nor #eval /- nested -/ here -/\ntheorem t : True := by\n  trivial\n")
+f8c, rd8c = files({f"proofs/{lid}.lean": skel})
+e = ev.check(f8c, "alice", lid, rd8c)
+ok(not any("not accepted" in x for x in e), "lean: words in comments are not code (the skeleton's header)")
+f8d, rd8d = files({f"proofs/{lid}.lean": skel.replace("trivial", "native_decide")})
+ok(any("not accepted" in x for x in ev.check(f8d, "alice", lid, rd8d)), "lean: native_decide in the code still refused")
+f8e, rd8e = files({f"proofs/{lid}.lean": "theorem t : True := by\n  sorry -- done\n"})
+ok(any("not accepted" in x for x in ev.check(f8e, "alice", lid, rd8e)), "lean: sorry before a comment still refused")
 f8b, rd8b = files({f"biology/proofs/{lid}.lean": "theorem t : True := trivial\n"})
 ok(any("exactly one file" in x for x in ev.check(f8b, "alice", lid, rd8b)), "lean: the site's old biology/proofs/ path refused")
 ok(any("exactly one file" in x for x in ev.check(f, "alice", lid, rd)), "lean: an evidence folder refused for a Lean contract")

@@ -28,6 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import biology_check  # noqa: E402
 import biology_claim  # noqa: E402
+import guard  # noqa: E402  (its reading of comments and strings, as Lean's lexer reads them)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 MAX_TOTAL = 1_000_000
@@ -120,7 +121,10 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
                 continue
             # a formal statement's theorem body is `sorry` (as for mathematics statements): sorry is refused in proofs only
             statement = p.startswith("Statements/")
-            bad = LEAN_FORBIDDEN_STATEMENT.search(t) if statement else LEAN_FORBIDDEN.search(t)
+            # in the code, not in a comment that names them (the site's proof skeleton said "No sorry, no axiom, no
+            # native_decide.": a finished proof that kept it was refused here, while tools/guard.py accepted it)
+            code = guard.strip_comments_and_strings(t)
+            bad = (LEAN_FORBIDDEN_STATEMENT if statement else LEAN_FORBIDDEN).search(t if code is None else code)
             if bad:
                 errs.append(f"{p}: " + ("axiom, native_decide, #eval, implemented_by and extern are not accepted in a statement" if statement
                                        else "sorry, axiom, native_decide, #eval, implemented_by and extern are not accepted"))
