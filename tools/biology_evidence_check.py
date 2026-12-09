@@ -43,6 +43,8 @@ LEAN_FORBIDDEN = re.compile(r"\bsorry\b|^\s*axiom\b|\bnative_decide\b|^\s*#eval\
 LEAN_FORBIDDEN_STATEMENT = re.compile(r"^\s*axiom\b|\bnative_decide\b|^\s*#eval\b|\bimplemented_by\b|\bextern\b", re.M)
 NOTE_RE = re.compile(r"^notes/([a-z0-9][a-z0-9-]{4,70})/([A-Za-z0-9-]+)-(\d+)\.md$")
 HTML_RE = re.compile(r"<\s*/?\s*(script|iframe|object|embed|style)", re.I)
+# The theorem of the Statements/<id>.lean skeleton ("theorem Bio.<ident>.statement : True := by sorry"), outside comments.
+SKELETON_TRUE = re.compile(r"\bstatement\s*:\s*True\s*:=")
 # The placeholder of the README.md / review.md skeleton that tools/oma.sh next writes ("Replace this text (at least 200
 # characters): ..."): long enough on its own to pass the length rule, so a file that still holds it is refused.
 SKELETON_RE = re.compile(r"Replace\s+this\s+text\s*\(\s*at\s+least\s+200\s+characters\s*\)", re.I)
@@ -124,6 +126,9 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
             if bad:
                 errs.append(f"{p}: " + ("axiom, native_decide, #eval, implemented_by and extern are not accepted in a statement" if statement
                                        else "sorry, axiom, native_decide, #eval, implemented_by and extern are not accepted"))
+            # the skeleton tools/oma.sh next writes states True until the problem is written: never a statement to review
+            if statement and SKELETON_TRUE.search(re.sub(r"--[^\n]*", " ", re.sub(r"/-.*?-/", " ", t, flags=re.S))):
+                errs.append(f"{p}: still states True (the skeleton): replace True by the exact statement of the problem")
         if f"proofs/{pid}.lean" in paths and read is not None and not os.path.isfile(os.path.join(statements_root, f"Statements/{pid}.lean")):
             errs.append(f"no accepted statement Statements/{pid}.lean yet: submit the statement first")
         return errs
