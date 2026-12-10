@@ -14,6 +14,19 @@ check that a statement compiles, but not that it says what the problem says.
 - Each file is self-contained. The guard allows only `import Mathlib` and forbids `notation`, string interpolation
   and similar constructs, so every definition is written out in the file.
 
+**Sanity checks (floating point / CAS, not proofs).** These were run to catch statements that would be accidentally
+false or vacuous:
+
+- *Luria.* mpmath at 30 digits finds exactly one sign change of `ψ_γ(i+1) - ψ_γ(i+2)` for γ in (0, 100), for
+  i = 0..3. The roots are at about 0.285, 0.180, 0.135 and 0.105, matching γ_0..γ_3. For three values of γ in
+  (γ₁, γ₀), `ψ_γ(n)` rises from n = 1 to n = 2 and is nonincreasing for 2 ≤ n < 400.
+- *Oncolytic.* On a log grid N ∈ [10⁻⁸, ~6.3], there is exactly one positive equilibrium, and the sign of `H`
+  (computed from the characteristic polynomial, as in the file) changes exactly once, between 7.9·10⁻⁴ and
+  10⁻³. So the `IsLeast` set defining N₀ should be the single point N₀ ≈ 8.19·10⁻⁴, and the statement is not
+  vacuous.
+- *Prion.* sympy confirms that the printed `(V∞, 1, Q∞)` is an equilibrium of the vector field in the file, for all
+  parameter values.
+
 **Test suite note.** `tests/test_biology_evidence.py` passes on `main` and has **1 failure on this branch**: the case
 "lean: sorry refused; a proof needs an accepted statement". The cause is that the test takes the first Lean problem,
 `glucose-insulin-sdm-global-stability`, and assumes it has no statement. Before any `Statements/*.lean` is merged,
