@@ -23,6 +23,8 @@ Scope: commit `9731082` (main) and all 31 remote branches, 50 commits, no tags. 
   write the optional-`target` mechanism (schema in biology_check.py, comparison in biology_claim.py, a test,
   problems without a target unchanged) on qa/agent-d after launch if wanted; targets themselves must come from maintainers.
 
+**README fix for main (19:08):** this agent's rules forbid pushing to main ("no merges to main", push only qa/agent-d), so it will not land it itself. The fix is one commit touching only README.md: `69915866700c6d2904936f1de1bf09a92df6b379` on qa/agent-d. A maintainer applies it with `git cherry-pick 69915866700c6d2904936f1de1bf09a92df6b379` on main (it applies cleanly to `9731082`), or edits lines 6–7 of README.md by hand.
+
 ## 0. Maths-side problem classes → biology status
 
 | # | class | status | evidence |
