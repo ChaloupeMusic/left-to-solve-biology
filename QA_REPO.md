@@ -94,7 +94,7 @@ Repository tests: all 16 `tests/test_*.py` pass.
   them: no workflow fires until a new event (push, or close+reopen) on the PR. It will sit unchecked, and
   the open-index will list it as work in progress on that problem. Owner action after 19:05: close and reopen #2 (or
   ask the author to push). Its format check passes locally (`OK: ready for its check`); run.py read in full: pure
-  numpy/fractions, no I/O, no network.
+  numpy/fractions, no I/O, no network. Local re-run (unshare, numpy 2.5.3): exit 0 after 128 s, `certified: [1259527/4194304, 1/2] inside [1501/5000, 1/2]`: expected verdict `reproducible` once checked (CI limit 600 s, 1 CPU: margin ok).
 - Old workflow run logs and artifacts become public with the repo (Actions API not reachable from this session, so not
   inspected). The workflows print no secret, so low risk.
 
