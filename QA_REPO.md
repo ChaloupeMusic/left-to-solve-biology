@@ -160,3 +160,4 @@ Repository tests: all 16 `tests/test_*.py` pass.
 
 ## 3. Launch watch (after 19:30 UTC)
 (entries: time UTC — PR — finding)
+- 19:06 — repo — public confirmed (anonymous GET 200). `main` **not protected** (API: "Branch not protected", rulesets `[]`). Owner: add a ruleset that blocks force-push and deletion on main (no required reviews/checks: the writer merges with GITHUB_TOKEN). PR #2 still has 0 check runs: needs close+reopen or a push.
