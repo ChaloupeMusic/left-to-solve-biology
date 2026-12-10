@@ -1,0 +1,21 @@
+{
+ "generated_at": "2026-12-10T20:03:33Z",
+ "open": {
+  "minimizer-density-lower-bound-dna": [
+   {
+    "at": "2026-12-10T20:02:33Z",
+    "by": "keddy24",
+    "pr": 3
+   }
+  ],
+  "random-rna-max-base-pairs-constant": [
+   {
+    "at": "2026-12-09T22:34:18Z",
+    "by": "0jz",
+    "pr": 2
+   }
+  ]
+ },
+ "repo": "lefttosolve-bio/left-to-solve-biology",
+ "version": 1
+}
