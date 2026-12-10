@@ -5,6 +5,24 @@ should be checked when the repository goes public (section 2); none of them bloc
 
 Scope: commit `9731082` (main) and all 31 remote branches, 50 commits, no tags. Checked 18:45–18:50 UTC.
 
+**Answers to the parent (19:06 UTC; written here because this agent may not use send_message):**
+- **Where the review switch is read:** confirmed. It is a repository Actions **variable**, not a secret and not a file:
+  `.github/workflows/automerge.yml:61` `CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}`, tested at
+  line 167 `[ "${CERTIFIED_REVIEW:-}" = human ]`. The value must be exactly `human` (lower case, no spaces or
+  quotes). It is read when automerge decides, so it applies to every check that finishes after it is set; no rerun is needed.
+  Proofs are not affected. Effect: the PR gets commit status `biology/automerge` "reproducible; certified results are
+  merged by a maintainer after reading run.py", and no merge ticket. To verify after launch: such a status on the next
+  green certified PR, and no merge.
+- **Can the trivial-claim gap be closed in code?** Only partly. A per-problem `target` (e.g. `{"lo_above": "3/10"}`)
+  in problems/<id>.json, checked by biology_claim.py, would refuse `[0, 1]`-style claims. But (a) the 36 certified
+  problems are heterogeneous: many are existence or counterexample problems (AND-nets, Bd reducers, LV3 cycles), not
+  one-number bounds, and their `verify_note` describes a *checker* that the submitter's own run.py is trusted to
+  implement; (b) a run.py that hard-codes a winning interval still passes any target check. So a target check is a
+  useful filter for the bound-type problems (needs a maintainer to set each target), not a replacement for reading
+  run.py. Recommendation: keep `BIOLOGY_CERTIFIED_REVIEW=human` for as long as results are shown as results. I can
+  write the optional-`target` mechanism (schema in biology_check.py, comparison in biology_claim.py, a test,
+  problems without a target unchanged) on qa/agent-d after launch if wanted; targets themselves must come from maintainers.
+
 ## 0. Maths-side problem classes → biology status
 
 | # | class | status | evidence |
