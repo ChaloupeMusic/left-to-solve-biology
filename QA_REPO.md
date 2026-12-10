@@ -5,6 +5,37 @@ should be checked when the repository goes public (section 2); none of them bloc
 
 Scope: commit `9731082` (main) and all 31 remote branches, 50 commits, no tags. Checked 18:45–18:50 UTC.
 
+## 0. Maths-side problem classes → biology status
+
+| # | class | status | evidence |
+|---|---|---|---|
+| 1 | PR code run with secrets (pull_request_target, secrets in logs, PR code outside sandbox, self-hosted runners) | **safe** | no `pull_request_target`; the only secret is `GITHUB_TOKEN`, read-only in check.yml (`contents: read, issues: read`); all 9 jobs `runs-on: ubuntu-latest` (no self-hosted); `persist-credentials: false`; checkers from base `HEAD^1`; fork PR `tools/`+`tests/` replaced by base's; run.py only in Docker `--network none --read-only --cap-drop ALL`; PR text in logs fenced by `::stop-commands::<random>` (§1.2) |
+| 2a | forged Lean verdict: sorry / axiom / native_decide / #eval / run_cmd / IO / extern / attributes registering code | **safe** (static layer tested; full Lean audit not run here) | §1.3 table; `decide +native` passes the text check but is caught by the `#print axioms` audit (`Lean.ofReduceBool` not allowed) |
+| 2b | changed or weaker statement | **safe** | proof must close `type_of% @_root_.Bio.<ident>.statement` from the base's Statements; lean-verdict records the statement's sha256, automerge and writer re-compare with main; a PR adding statement+proof is 2 files → never automerged; a changed statement re-checks the existing proof |
+| 2c | claim.json tricks / huge output | **safe** | floats, NaN, reversed, out-of-interval, 1e999999999 refused; output capped at 1 MB, stderr capped (§1.3) |
+| 2d | trivial-but-valid certified claim (`[0,1]`, hard-coded print) auto-merged as a "certified" result | **OPEN** (owner: set `BIOLOGY_CERTIFIED_REVIEW=human`) | §1.4, reproduced locally |
+| 3 | credit to someone else / filing order | **safe**, one minor OPEN | evidence folder must be `<PR author login>-<n>` (route job and automerge, case-insensitive); ticket `Author:` is the PR user; results `by` from folder name/ticket. Writer merges oldest PR first among tickets present and `--match-head-commit`; first proof on main wins. **Minor OPEN:** a copier can copy a proof from a public open PR; if the copier's check finishes first (original queued), the copier's ticket merges first. Not exploitable tonight (no Statements, so no Lean proof can merge). For evidence, a verbatim copy under the copier's own folder is also merged and credited (dates show who was first; maintainers can ignore it through `signed_off`) |
+| 4 | junk PR titles poisoning lists | **safe** | titles are never stored: open-index keeps only `{pr, by, at}` per known problem id (login regex-checked, `at` ISO-checked, per-author and per-problem caps); merge subject built from the problem id (`Biology result: <id> (#N)`), not from the title; Lease/Agent/Model lines whitelisted `[A-Za-z0-9 ._:/@+()\[\],-]{1,120}` |
+| 5 | spam / DoS from many PRs | **safe** for correctness, capacity limited | per-author cap: 10 open PRs checked (non-members); `concurrency: check-<PR>` cancels superseded runs; heavy jobs only after cheap route checks; Lean timeout 900/1200 s, job 40 min; evidence 600 s, job 20 min; open-index and writer each a single concurrency group (bursts collapse); automerge per head SHA. Residual: many accounts × 10 PRs can still fill the org's GitHub-hosted job queue (free plan: 20 concurrent jobs per org) |
+
+## Separation from maths
+
+**Yes, separate, with evidence. One shared ceiling to know about.**
+- **Own repository, own owner:** `lefttosolve-bio/left-to-solve-biology`. The maths code is referenced only in comments
+  ("ported from … lefttosolve2/open-math-agents"). No workflow checks out, calls or dispatches anything in another repo
+  (grep of `.github/`: no other repo name, no `repository:` input, no `repository_dispatch`).
+- **Own Actions runners and concurrency:** every job is `runs-on: ubuntu-latest` (GitHub-hosted); no self-hosted
+  label. GitHub-hosted concurrency is counted per owner account/org, so `lefttosolve-bio` has its own pool,
+  separate from the maths owner. Concurrency groups (`check-<PR>`, `automerge-<sha>`, `main-writer`,
+  `open-index`) are per repository.
+- **Own token, own rate limit:** only `secrets.GITHUB_TOKEN` (this repo's installation token, 1,000 REST requests per
+  hour per repository). No GitHub App, PAT or other secret, so the maths merger's token budget cannot be spent here.
+- **Own Actions cache:** Lean toolchain/Mathlib and the sandbox image are in this repo's cache (warm-cache.yml), 10 GB per
+  repo, not evicted by maths runs.
+- **Shared ceiling:** if `lefttosolve-bio` and the maths repo are under the same *paid enterprise/billing* account,
+  minutes are billed together, but concurrency is still per org. Not visible from here; owner to confirm the org
+  is on its own plan. Inside biology, the only queue is biology's own (at most 20 concurrent jobs on Free).
+
 ## 1. Pre-public findings
 
 ### 1.1 Secrets and personal data in history — clean
