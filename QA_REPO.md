@@ -25,6 +25,8 @@ Scope: commit `9731082` (main) and all 31 remote branches, 50 commits, no tags. 
 
 **README fix for main (19:08):** this agent's rules forbid pushing to main ("no merges to main", push only qa/agent-d), so it will not land it itself. The fix is one commit touching only README.md: `69915866700c6d2904936f1de1bf09a92df6b379` on qa/agent-d. A maintainer applies it with `git cherry-pick 69915866700c6d2904936f1de1bf09a92df6b379` on main (it applies cleanly to `9731082`), or edits lines 6–7 of README.md by hand.
 
+**Agent E's content patch (19:29 request): not applied by this agent.** Two reasons: pushing to main is forbidden by this agent's rules, and `GuillaumeBAUD-coder/open-math-agents` is outside this session's GitHub scope, so the patch could not be read or checked with `tools/biology_check.py`. A maintainer applies it as one separate commit after `python3 -I tools/biology_check.py problems/*.json` passes. Relayed, not verified here: per agent E, the Chvátal–Sankoff record is 0.629155079, so a gamma4 result between 0.625620068 and 0.629155079 is NOT a record.
+
 ## 0. Maths-side problem classes → biology status
 
 | # | class | status | evidence |
@@ -163,3 +165,4 @@ Repository tests: all 16 `tests/test_*.py` pass.
 ## 3. Launch watch (after 19:30 UTC)
 (entries: time UTC — PR — finding)
 - 19:06 — repo — public confirmed (anonymous GET 200). `main` **not protected** (API: "Branch not protected", rulesets `[]`). Owner: add a ruleset that blocks force-push and deletion on main (no required reviews/checks: the writer merges with GITHUB_TOKEN). PR #2 still has 0 check runs: needs close+reopen or a push.
+- 19:29 — no new PRs since public. #1 (Nick-Maro, problems PR): route+tests green, check/evidence skipped, `biology/automerge` pending (problems PRs are for a maintainer: expected). #2: still 0 check runs, 0 statuses. main still `9731082` (README fix not landed yet).
