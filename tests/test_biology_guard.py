@@ -160,5 +160,32 @@ ok(v["verdict"] == "accepted", "round 2: a statement may use section variables (
 v = guard_static_statement(SID, '@[command_elab x] def f := 1\ntheorem statement : True := sorry\n')
 ok(v["verdict"] == "rejected", "round 2: a statement may not register an elaborator either")
 
+# Round 5 (QA, 10 Dec): words hidden behind a token Lean ends where Python's \w does not. Lean reads the longest token,
+# so `ᵀ`, `+ᵥ`, `ℝ≥0` (Mathlib notations ending in a "word" character), a number or an identifier can sit right before a
+# banned word: `(M)ᵀ#eval go`, `() +ᵥIO.println`, `x#print`, `0axiom`. A proof built this way forged the audit end to end
+# (a hidden #eval printed a fake marker and a clean axiom report, then exited 0) against a false statement.
+FORGE = ("open Matrix\ninstance passT {W : Type} : HVAdd PUnit W W := ⟨fun _ w => w⟩\n"
+         "def rd := () +ᵥIO.FS.readFile\ndef zz := (1 : Matrix PUnit PUnit ℕ)ᵀ#eval rd\n")
+for name, body in [
+        ("the round 5 forge (hidden #eval and IO)", FORGE),
+        ("#eval after a postfix token", "def zz := (1 : Matrix PUnit PUnit ℕ)ᵀ#eval 1\n"),
+        ("IO after an infix token ending in a subscript", "def p := () +ᵥIO.println\n"),
+        ("#print right after an identifier", "def x : Nat := 1\ndef a : Nat := x#print a\n"),
+        ("axiom right after a number", "def b : Nat := 0axiom zz : False\n"),
+        ("sorry after a token ending in a digit", "def q := ℝ≥0sorry\n"),
+        ("sorry before a superscript", "theorem t : True := sorry²\n"),
+        ("Lean after a postfix token", "def m := (1 : Matrix Unit Unit ℕ)ᵀLean.Elab.Command.elabCommand\n"),
+        ("set_option after a postfix token", "def m := (1 : Matrix Unit Unit ℕ)ᵀset_option debug.skipKernelTC true\n"),
+        ("attribute after a postfix token", "def m := (1 : Matrix Unit Unit ℕ)ᵀattribute [command_elab x] y\n"),
+        ("variable after a postfix token", "def m := (1 : Matrix Unit Unit ℕ)ᵀvariable [h : Fact False]\n"),
+        ("run_cmd after a token ending in a prime", "def s := ∑' i : Fin 0, (i : ℕ)run_cmd pure ()\n"),
+        ("notation3", "notation3 x => x\n")]:
+    v = guard_static(PID, body)
+    ok(v["verdict"] == "rejected", f"round 5: {name} is refused ({v['reason'][:60]})")
+# ... and names that merely contain a banned word are still fine
+v = guard_static(PID, "theorem Foo.prefix_x : True := trivial\ntheorem hsorryless : True := trivial\n"
+                      "theorem a.b.notation_c : True := trivial\nexample : (2:ℕ) + 2 = 4 := by norm_num\n")
+ok(v["verdict"] == "accepted", f"round 5: names containing a banned word are not refused ({v['reason'][:60]})")
+
 print("all passed (0 failures)" if not FAIL else f"FAILED ({FAIL} failures)")
 sys.exit(1 if FAIL else 0)
