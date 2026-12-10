@@ -43,9 +43,27 @@ comes before them. `notation3` was added to `FORBIDDEN`.
 Names that only contain a banned word (`Foo.prefix_x`, `hsorryless`, `a.b.notation_c`) are still accepted. The price
 is that a name ending in a banned word right after a symbol, e.g. `(hsorry)`, is now refused (rename it).
 
-**Test**: `tests/test_biology_guard.py` gets 14 round-5 cases (13 refusals, including the forge itself, plus one
+**Test**: `tests/test_biology_guard.py` gets 14 round-5 cases for this hole (13 refusals, including the forge itself, plus one
 no-false-positive case). Against main's guard.py, 10 of the 13 refusal cases fail (they pass the static check); with
 the fix all pass. All the other tests in `tests/` pass unchanged.
+
+## Second hole (fixed on this branch): the comment/string reader had the same lexer mismatch
+
+`strip_comments_and_strings` took a `'` after a "word" character as an identifier prime. After a token such as `+ᵥ`
+or `ᵀ`, Lean reads `'"'` as a char literal, while the reader took the `"` as the start of a string and blanked
+everything up to the next quote. A statement file
+
+```lean
+instance passT {W : Type} : HVAdd PUnit W W := ⟨fun _ w => w⟩
+def c := () +ᵥ'"'
+#eval IO.println (2 + 3)      -- blanked as "string" by guard.py, run by Lean
+def d := '"'
+```
+
+was **accepted** by main's guard.py (statement check, with Lean), and the hidden `#eval` ran. Proofs were not affected,
+since a proof may hold no string at all and so got refused. Statements are affected: the check job runs `lake build` on a
+PR's changed statement, which is code execution on the runner, and the hidden code is easy for a reviewer to miss.
+Fix: such a `'"'` / `'\"'` right after a word character is refused as ambiguous. Tests in `tests/test_biology_guard.py`.
 
 ## Full Lean battery (fixed guard): 28/28 as expected
 

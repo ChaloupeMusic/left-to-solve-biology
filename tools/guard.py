@@ -166,6 +166,11 @@ def strip_comments_and_strings(src, strings=None):
         elif src[i] == "'" and i + 2 < n and (src[i + 2] == "'" or (src[i + 1] == "\\" and i + 3 < n and src[i + 3] == "'")):
             # a char literal such as 'a' or '\n' (not a primed identifier like h')
             if i > 0 and (src[i - 1].isalnum() or src[i - 1] in "_'.!?"):
+                # (round 5) a token ending in a letter-like character (`ᵀ`, `+ᵥ`) is not an identifier: Lean reads the
+                # `'"'` after it as a char literal, while this reader took the `'` as a prime and the `"` as the start of a
+                # string, so code up to the next quote was blanked here and run by Lean. Ambiguous: refused.
+                if src[i + 1] == '"' or src[i + 1:i + 3] == '\\"':
+                    return None
                 out.append(src[i]); i += 1
             else:
                 i += 4 if src[i + 1] == "\\" else 3

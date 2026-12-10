@@ -182,6 +182,13 @@ for name, body in [
         ("notation3", "notation3 x => x\n")]:
     v = guard_static(PID, body)
     ok(v["verdict"] == "rejected", f"round 5: {name} is refused ({v['reason'][:60]})")
+# the comment/string reader: `'"'` after a token ending in a letter-like character is a char literal for Lean, not a prime
+# and a string (code up to the next quote was blanked here, and a statement ran a hidden #eval through `lake build`)
+v = guard_static_statement(PID, "open Matrix\ninstance passT {W : Type} : HVAdd PUnit W W := \u27e8fun _ w => w\u27e9\n"
+                                "def c := () +\u1d65'\"'\n#eval 1\ndef d := '\"'\ntheorem statement : True := sorry\n")
+ok(v["verdict"] == "rejected", f"round 5: a char literal '\"' after a token is not read as a string ({v['reason'][:60]})")
+v = guard_static_statement(PID, "def d : Char := '\"'\ntheorem statement : True := sorry\n")
+ok(v["verdict"] == "accepted", f"round 5: a plain char literal '\"' is still fine ({v['reason'][:60]})")
 # ... and names that merely contain a banned word are still fine
 v = guard_static(PID, "theorem Foo.prefix_x : True := trivial\ntheorem hsorryless : True := trivial\n"
                       "theorem a.b.notation_c : True := trivial\nexample : (2:ℕ) + 2 = 4 := by norm_num\n")
