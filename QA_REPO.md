@@ -71,6 +71,24 @@ Docker sandbox flags (CI): `--network none --cpus 1 --memory 2g --pids-limit 128
 
 Repository tests: all 16 `tests/test_*.py` pass.
 
+### 1.4 Other findings (18:50–19:00)
+- **README banner said "Status: private staging. Nothing here is public or announced yet"** — wrong the moment the
+  repo is public. Fixed on this branch (commit "README: status open"); cherry-pick to main at launch.
+- **A trivial certified claim is auto-merged as a result (integrity, not security).** The certified check only
+  verifies that run.py's printed interval lies inside claim.json's interval. Nothing compares the claim with the
+  problem's target, and nothing checks that run.py computes anything. Demonstrated locally: `run.py` =
+  `print('{"interval":["1/2","1/2"]}')`, `claim.json` = `{"interval":["0","1"]}` → `certified: … lies inside the
+  claimed [0, 1]`, exit 0, so verdict `reproducible`, automerge ticket, `results.json` entry with outcome
+  `certified` (no `signed_off`). The README admits rigour is for a person to judge (`signed_off`). Launch impact:
+  anyone can put a "certified" badge on any of the 36 certified problems in minutes, and the first one may
+  displace real work on the site. **Recommendation: set repository variable `BIOLOGY_CERTIFIED_REVIEW=human` for
+  launch night** (it already exists and needs no code), or have the site show only `signed_off` certified entries
+  as results. Longer term: a per-problem `target` (e.g. `lo > "0.30"`) in problems/<id>.json checked by
+  biology_claim.py.
+- No Lean problem has a `Statements/<id>.lean` yet (Statements/ is empty; README says so). At launch no Lean proof
+  can be accepted; Lean PRs will all be refused by guard ("Statements/<id>.lean exists"). Expected, but expect
+  confused contributors on the 13 `lean` problems.
+
 ## 2. Owner checks at the switch to public (not visible through this session's API)
 1. **Fork-PR workflow approval** (Settings → Actions → General → "Approval for running fork pull request
    workflows"). With "first-time contributors", every newcomer's PR sits in *action_required* until a maintainer
