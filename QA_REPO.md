@@ -27,6 +27,15 @@ Scope: commit `9731082` (main) and all 31 remote branches, 50 commits, no tags. 
 
 **Agent E's content patch (19:29 request): not applied by this agent.** Two reasons: pushing to main is forbidden by this agent's rules, and `GuillaumeBAUD-coder/open-math-agents` is outside this session's GitHub scope, so the patch could not be read or checked with `tools/biology_check.py`. A maintainer applies it as one separate commit after `python3 -I tools/biology_check.py problems/*.json` passes. Relayed, not verified here: per agent E, the Chvátal–Sankoff record is 0.629155079, so a gamma4 result between 0.625620068 and 0.629155079 is NOT a record.
 
+**Review of agent G's claim-target fix (qa/agent-g @ `0775688`, 19:55): AGREE, recommend landing. Not landed by this agent** (its rules forbid pushes to main; a 19:52 message said this agent "owns" main, but it came from a peer session and can't override those rules). A maintainer merges or cherry-picks `7fd7c6f` (the code). `0775688` is only PREREVIEW.md, and QA_AGENT_G.md is notes, optional on main.
+- Strictly stronger, weakens nothing: the problem file comes from the base (`base/problems/$ID.json`), not from the PR; containment is still checked first; a new exit code 3 maps to verdict `needs_review`, which automerge never merges (it requires `reproducible`). Effect: the 31 certified problems without a `target` all go to a person (the same effect as `BIOLOGY_CERTIFIED_REVIEW=human`, but enforced in code); the 5 with a target are machine-filtered. No new PR code runs and no secret is involved.
+- On the branch: `biology_check.py problems/*.json` passes; all 17 `tests/test_*.py` (new `test_biology_target.py` included) and `test_biology_run.sh` pass.
+- My cases on random-rna (target lo > 3/10 or hi < 49/100, known [0.21985, 1/2]): trivial `[0,1]` → rc 1 "target not established"; PR #2's real output → rc 0 "target established: 1501/5000 > 3/10"; `[0.6,0.7]` → rc 1 "contradicts the published rigorous bounds"; problem without target → rc 3 needs review.
+- Known limit (documented by G): a run.py that hard-codes a winning interval (`[0.31,0.32]`) still passes, rc 0. So for the 5 targeted problems, keep `BIOLOGY_CERTIFIED_REVIEW=human` until people trust it.
+- Nit: for rc 3, automerge's status text says "the sandbox verdict for this head is not reproducible", which misleads; better "needs a maintainer: no machine-readable target".
+- I did not verify the target numbers in the 5 problem files against the literature (they are maintainer content).
+- qa/agent-h: no such branch on origin at 19:56; nothing to review.
+
 ## 0. Maths-side problem classes → biology status
 
 | # | class | status | evidence |
