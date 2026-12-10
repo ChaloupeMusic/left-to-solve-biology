@@ -89,6 +89,15 @@ Repository tests: all 16 `tests/test_*.py` pass.
   can be accepted; Lean PRs will all be refused by guard ("Statements/<id>.lean exists"). Expected, but expect
   confused contributors on the 13 `lean` problems.
 
+- **PR #2 (0jz, fork, certified, opened 9 Dec 22:34 UTC) has never been checked**: zero check runs and zero
+  statuses on its head `29d3a2d` (fork-PR workflows do not run on a private repo). Going public does not re-run
+  them: no workflow fires until a new event (push, or close+reopen) on the PR. It will sit unchecked, and
+  the open-index will list it as work in progress on that problem. Owner action after 19:05: close and reopen #2 (or
+  ask the author to push). Its format check passes locally (`OK: ready for its check`); run.py read in full: pure
+  numpy/fractions, no I/O, no network.
+- Old workflow run logs and artifacts become public with the repo (Actions API not reachable from this session, so not
+  inspected). The workflows print no secret, so low risk.
+
 ## 2. Owner checks at the switch to public (not visible through this session's API)
 1. **Fork-PR workflow approval** (Settings → Actions → General → "Approval for running fork pull request
    workflows"). With "first-time contributors", every newcomer's PR sits in *action_required* until a maintainer
