@@ -69,10 +69,25 @@ functions `v : ℝ → Fin N → ℝ` satisfying, for every `t ≥ 0` and `i`,
 the within-`Ici 0` derivative equation at `t` with right-hand side
 `-v t i + tau (1 - v t i) * sum_j A i j * v t j`, with initial value
 `v 0 = fun _ => 1`.  The conclusion would be
-`(1 / N) * sum i, v t i ≤ 1 / (1 + t)` for all `t ≥ 0`.  A complete
-graph (resp. regular graph) case then foreshadows, but does not
-replace, the bipartite case above: there `A` is built from the two
-parts, and symmetry collapses `v t` to the pair `(x t, y t)`.
+`(1 / N) * sum i, v t i ≤ 1 / (1 + t)` for all `t ≥ 0`.  In the
+bipartite case above, `A` is built from the two parts, and symmetry
+collapses `v t` to the pair `(x t, y t)`.
+
+Relation to the community full-graph proposal (PR #76, by
+gabriellignelli, same problem): #76 states the conjecture over all
+graphs, with the threshold in Rayleigh-quotient form
+`tau * (∑ i, x i * ∑ j, A i j * x j) ≤ ∑ i, x i * x i` for all `x`,
+uniformly over sub-threshold `tau`, and with `HasDerivAt` at every
+real `t`.  Two deliberate divergences here: (i) this file keeps the
+specialised `K_{a,b}` case at exactly `tau = tau_c` — this is the
+case proved in the companion proof PR #30, and no sub-threshold
+`tau` is quantified over; (ii) the within-`Ici 0` packaging above is
+retained over all-of-`ℝ` derivatives, for the blow-up reason given
+in the packaging notes (the same vacuity concern applies to any
+all-graph statement whose solutions are only required on `[0, ∞)`).
+Maintainers may prefer the #76 full-graph form as the canonical
+statement; if so, PR #30 would need to be reworked against it and
+does not transfer as-is.
 -/
 
 theorem Bio.nimfa_sis_decay_complete_graph_bound.statement :
