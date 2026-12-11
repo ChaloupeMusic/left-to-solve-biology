@@ -25,20 +25,59 @@ equals n - 1, without introducing a separate minimax function. The
 first conjunct says every valid tree has depth at least n - 1, so no
 adaptive strategy uses fewer than n - 1 tests in the worst case. The
 second conjunct says some valid tree has depth at most n - 1, so
-n - 1 tests always suffice. In the theorem the subtraction n - 1 is
-truncated natural subtraction, which is the ordinary predecessor for
-every n in the five pairs, since each such n is at least 6.
+n - 1 tests always suffice. In the theorem below the subtraction
+n - 1 is truncated natural subtraction; the guards 1 ≤ d and d < n
+give n ≥ 2, so it is the ordinary predecessor there.
 
-The theorem asserts ExactMinimax for the five certified progress
-pairs (d, n) = (2, 6), (3, 8), (3, 9), (4, 11), (4, 12), namely the
-small cases with 21/8 < n/d ≤ 3 listed in the problem. No test is
-excluded: empty tests, repeated tests and tests of already resolved
-items are allowed as nodes, and leaves may claim any Finset; such
-choices only waste tests, and the lower bound conjunct must rule out
-every valid tree, wasteful ones included. Leaves never reached under
-a defective set of cardinality d are unconstrained, as they should
-be. The theorem body is left open; it is the obligation a later proof
-file must discharge.
+Main-target shape (verify_note): there is an explicit rational
+constant c with 21/8 < c ≤ 3 such that, for every d ≥ 1 and every
+n with d < n and (n : ℚ) ≤ c * (d : ℚ), ExactMinimax d n holds.
+The casts to ℚ make n ≤ c * d an exact rational inequality with
+no division and no rounding. The guard d < n is essential and is
+not in the literal main-target wording: at n = d ≥ 2 the unique
+defective set is univ, identified by a depth-0 leaf, and for
+d > n there is no defective set of cardinality d at all, so the
+equality is false in those excluded cases. The bound c ≤ 3 is
+also imposed: for n > 3d individual testing is known not to be
+optimal, so a witness c > 3 would range over false instances.
+
+Relation to the five certified pairs (2,6), (3,8), (3,9), (4,11),
+(4,12): this statement does NOT by itself imply them. A pair
+(d, n) follows only when its ratio n/d is at most the chosen
+witness c. The pairs (3,8) and (4,11) would follow from any
+witness c ≥ 11/4, but (2,6), (3,9) and (4,12) have ratio exactly
+3, so they follow only from a witness c ≥ 3, which with c ≤ 3
+means c = 3. No witness c ≥ 3 is assumed or justified here; an
+existential witness merely known to exceed 21/8 could be, for
+example, below 11/4, and then none of the five pairs follows.
+
+Relation to the full conjecture: the conjecture is ExactMinimax
+for all 0 < d < n with n ≤ 3d. That is exactly the c = 3 case of
+the shape below. For a witness c < 3 this statement is strictly
+weaker than the conjecture, since it says nothing about ratios
+in (c, 3]. For c = 3 it is the conjecture itself. No test is
+excluded: empty tests, repeated tests and tests of already
+resolved items are allowed as nodes, and leaves may claim any
+Finset; such choices only waste tests, and the lower bound
+conjunct must rule out every valid tree, wasteful ones included.
+Leaves never reached under a defective set of cardinality d are
+unconstrained, as they should be. The theorem body is left open;
+it is the obligation a later proof file must discharge. Note
+that no cited result supplies a uniform witness c > 21/8 valid
+for all d ≥ 1 (21/8 itself is the Du-Hwang bound, and the
+stronger cited bounds require large d), so this is a faithful
+statement of the main target, not a claim that it is presently
+provable.
+
+Attribution and status. The conjecture is Hu-Hwang-Wang's;
+Scheidweiler-Triesch (2020, arXiv:2012.02630) states it as open
+(Conjecture 1.1), and the problem text records the known partial
+ranges (`n / d ≤ 21/8` by Du-Hwang; `43/16` for large `d`; and a
+range near `log_{3/2} 3` for large `d`) as background, not as
+results claimed here. The computable encoding below follows this
+repository's PR #77 candidate; the community PR #55 encoding used
+a noncomputable `M` defined by `sInf`, which is not used here.
+This is a statement encoding only.
 -/
 
 namespace Bio.group_testing_hu_hwang_wang_cutoff
@@ -81,9 +120,7 @@ def ExactMinimax (d n : ℕ) : Prop :=
 end Bio.group_testing_hu_hwang_wang_cutoff
 
 theorem Bio.group_testing_hu_hwang_wang_cutoff.statement :
-    Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax 2 6 ∧
-      Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax 3 8 ∧
-      Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax 3 9 ∧
-      Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax 4 11 ∧
-      Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax 4 12 := by
+    ∃ c : ℚ, 21 / 8 < c ∧ c ≤ 3 ∧
+      ∀ d n : ℕ, 1 ≤ d → d < n → (n : ℚ) ≤ c * (d : ℚ) →
+        Bio.group_testing_hu_hwang_wang_cutoff.ExactMinimax d n := by
   sorry
